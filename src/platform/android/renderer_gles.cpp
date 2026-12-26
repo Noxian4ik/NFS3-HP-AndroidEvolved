@@ -31,7 +31,23 @@ Renderer::Renderer(WinApplication* app, Window* window)
         "out vec2 uv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
         "uv=vec2(p.x,1.0-p.y);gl_Position=vec4(p*2.0-1.0,0,1);}";
     const char* fs = NFS_SHADER_VERSION
-        "in vec2 uv; uniform sampler2D screen; out vec4 color; void main(){color=texture(screen,uv);}";
+        "in vec2 uv; uniform sampler2D screen; uniform int u_enhance; out vec4 color;"
+        "void main(){"
+        "vec4 c=texture(screen,uv);"
+        "if(u_enhance!=0){"
+        "vec2 px=1.0/vec2(textureSize(screen,0));"
+        "vec3 n=texture(screen,uv+vec2(0.0,px.y)).rgb;"
+        "vec3 s=texture(screen,uv-vec2(0.0,px.y)).rgb;"
+        "vec3 e=texture(screen,uv+vec2(px.x,0.0)).rgb;"
+        "vec3 w=texture(screen,uv-vec2(px.x,0.0)).rgb;"
+        "vec3 sharp=c.rgb*1.18-(n+s+e+w)*0.045;"
+        "float lum=dot(sharp,vec3(0.299,0.587,0.114));"
+        "sharp=mix(vec3(lum),sharp,1.04);"
+        "sharp=(sharp-0.5)*1.04+0.5;"
+        "c.rgb=clamp(sharp,0.0,1.0);"
+        "}"
+        "color=c;"
+        "}";
     GLuint v = shader(GL_VERTEX_SHADER, vs), f = shader(GL_FRAGMENT_SHADER, fs);
     m_presentProgram = glCreateProgram();
     glAttachShader(m_presentProgram, v); glAttachShader(m_presentProgram, f);
@@ -67,13 +83,15 @@ void Renderer::updatePalette(x86::reg32 count,const x86::reg32* colors){NFS2_ASS
 x86::reg32 Renderer::getFrontBuffer()const{return m_videoMemory->getBlockStart()+m_currentBuffer*m_width*m_height*2;}
 x86::reg32 Renderer::getBackBuffer()const{return m_videoMemory->getBlockStart()+(1-m_currentBuffer)*m_width*m_height*2;}
 void Renderer::present(){presentTexture(m_texture);}
-void Renderer::presentTexture(unsigned int texture){
+void Renderer::presentTexture(unsigned int texture, bool enhance){
     Gamepad::updateKeys();int w=0,h=0;SDL_GL_GetDrawableSize(m_window->m_window,&w,&h);if(w<=0||h<=0)return;
     glBindFramebuffer(GL_FRAMEBUFFER,0);glDisable(GL_DEPTH_TEST);glDisable(GL_BLEND);glDepthMask(GL_FALSE);
     glViewport(0,0,w,h);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
     float left,top,sx,sy;Window::getViewport(w,h,left,top,sx,sy);
     glViewport(int(left),int(top),int(m_width*sx+0.5f),int(m_height*sy+0.5f));
-    glUseProgram(m_presentProgram);glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,texture);
+    glUseProgram(m_presentProgram);
+    glUniform1i(glGetUniformLocation(m_presentProgram, "u_enhance"), enhance ? 1 : 0);
+    glActiveTexture(GL_TEXTURE0);glBindTexture(GL_TEXTURE_2D,texture);
     glBindVertexArray(m_presentVao);glDrawArrays(GL_TRIANGLES,0,3);glUseProgram(0);
 #ifndef NDEBUG
     GLenum error=glGetError(); if(error!=GL_NO_ERROR) SDL_LogError(SDL_LOG_CATEGORY_RENDER,"[NFS3][VIDEO] Present error 0x%x",error);
