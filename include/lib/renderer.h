@@ -56,7 +56,7 @@ private:
 #ifdef __ANDROID__
 public:
     /** Presents a texture holding a full frame (the Glide target). */
-    void presentTexture(unsigned int texture);
+    void presentTexture(unsigned int texture, bool enhance = false);
 private:
     unsigned int m_presentProgram = 0;
     unsigned int m_presentVao = 0;
