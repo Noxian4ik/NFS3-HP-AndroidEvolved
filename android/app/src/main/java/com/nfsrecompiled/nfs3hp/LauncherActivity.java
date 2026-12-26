@@ -33,7 +33,7 @@ import java.util.List;
 public final class LauncherActivity extends Activity {
     private static final int ACCENT = 0xFFFFA000;
     private static final String[] LANGUAGE_FILES = { "spa", "eng", "fre", "ger", "ita", "swe" };
-    private static final String[] SCREEN_LABELS = { "Original 4:3", "Panorámica 16:9", "Completa" };
+    private static final String[] SCREEN_LABELS = { "Оригинал 4:3", "Широкий 16:9", "На весь экран" };
 
     private boolean starting;
     private ControlSettings settings;
@@ -103,7 +103,7 @@ public final class LauncherActivity extends Activity {
 
     private void buildMenu(LinearLayout panel) {
         panel.setGravity(Gravity.CENTER);
-        heading(panel, "IDIOMA / LANGUAGE");
+        heading(panel, "ЯЗЫК");
         File text = find(find(data, "fedata"), "text");
         LinearLayout row = null;
         languageButtons.clear();
@@ -120,7 +120,7 @@ public final class LauncherActivity extends Activity {
         }
         if (!isAvailable(settings.language)) settings.language = isAvailable("spanish") ? "spanish" : "english";
 
-        heading(panel, "PANTALLA");
+        heading(panel, "ЭКРАН");
         row = row(panel);
         screenButtons.clear();
         for (int i = 0; i < SCREEN_LABELS.length; ++i) {
@@ -129,7 +129,7 @@ public final class LauncherActivity extends Activity {
             button.setOnClickListener(v -> { settings.screen = mode; updateChips(); });
             screenButtons.add(button);
         }
-        heading(panel, "RESOLUCIÓN");
+        heading(panel, "РАЗРЕШЕНИЕ");
         resolutionButtons.clear();
         List<Integer> heights = new ArrayList<>();
         heights.add(0);  // native
@@ -154,17 +154,17 @@ public final class LauncherActivity extends Activity {
         for (int i = 0; i < rates.size(); ++i) {
             if (i % 3 == 0) row = row(panel);
             int fps = rates.get(i);
-            Button button = chip(row, fps == 0 ? "Máx" : fps + " FPS");
+            Button button = chip(row, fps == 0 ? "Макс." : fps + " FPS");
             button.setTag(fps);
             button.setOnClickListener(v -> { settings.fpsLimit = fps; updateChips(); });
             fpsButtons.add(button);
         }
         row = row(panel);
-        showFpsButton = chip(row, "Mostrar FPS");
+        showFpsButton = chip(row, "Показывать FPS");
         showFpsButton.setOnClickListener(v -> { settings.showFps = !settings.showFps; updateChips(); });
 
         TextView note = new TextView(this);
-        note.setText("La resolución dibuja el juego a más detalle; Completa lo estira a toda la pantalla.");
+        note.setText("Чем выше разрешение, тем чётче изображение. Полный экран растягивает игру на весь дисплей.");
         note.setTextColor(0x99FFFFFF);
         note.setTextSize(12);
         note.setGravity(Gravity.CENTER);
@@ -172,7 +172,7 @@ public final class LauncherActivity extends Activity {
         panel.addView(note);
 
         Button play = new Button(this);
-        play.setText("JUGAR");
+        play.setText("ИГРАТЬ");
         play.setTextSize(22);
         play.setTypeface(Typeface.DEFAULT_BOLD);
         play.setTextColor(Color.BLACK);
@@ -190,12 +190,12 @@ public final class LauncherActivity extends Activity {
         message.setGravity(Gravity.CENTER);
         message.setTextSize(16);
         message.setTextColor(Color.WHITE);
-        message.setText("Copia tus archivos originales en:\n" + data.getAbsolutePath()
+        message.setText("Скопируйте оригинальные файлы игры в:\n" + data.getAbsolutePath()
             + "\n\nfedata/   gamedata/   nfs3.exe\n\n"
-            + (hasAccess() ? "Faltan archivos del juego." : "Permite acceso a archivos para leer esta carpeta."));
+            + (hasAccess() ? "Не найдены файлы игры." : "Разрешите доступ к файлам, чтобы открыть эту папку."));
         panel.addView(message);
         Button action = new Button(this);
-        action.setText(hasAccess() ? "COMPROBAR DE NUEVO" : "PERMITIR ACCESO A ARCHIVOS");
+        action.setText(hasAccess() ? "ПРОВЕРИТЬ СНОВА" : "РАЗРЕШИТЬ ДОСТУП К ФАЙЛАМ");
         action.setTextColor(Color.BLACK);
         action.setBackground(rounded(ACCENT, ACCENT));
         action.setOnClickListener(view -> {
@@ -272,7 +272,7 @@ public final class LauncherActivity extends Activity {
 
     /** Pixel size the game is drawn at for an output height, in the chosen screen mode. */
     private String resolutionLabel(int height) {
-        if (height < 0) return "Juego";
+        if (height < 0) return "Игра";
         int h = height == 0 ? screenHeight() : height;
         int w;
         switch (settings.screen) {
@@ -280,7 +280,7 @@ public final class LauncherActivity extends Activity {
             case ControlSettings.SCREEN_WIDE: w = h * 16 / 9; break;
             default: w = h * screenWidth() / screenHeight(); break;
         }
-        return (height == 0 ? "Nativa " : "") + (w & ~1) + "×" + h;
+        return (height == 0 ? "Родная " : "") + (w & ~1) + "×" + h;
     }
 
     private android.util.DisplayMetrics realMetrics() {
