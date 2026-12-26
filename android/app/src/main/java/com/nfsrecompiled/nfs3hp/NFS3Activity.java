@@ -177,49 +177,49 @@ public final class NFS3Activity extends SDLActivity implements InputManager.Inpu
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(4), dp(22), dp(8));
 
-        section(root, "Pantalla");
-        RadioGroup screen = radios(root, new String[] { "Original 4:3", "Panorámica 16:9", "Completa" }, settings.screen);
+        section(root, "Экран");
+        RadioGroup screen = radios(root, new String[] { "Оригинал 4:3", "Широкий 16:9", "На весь экран" }, settings.screen);
 
-        section(root, "Controles táctiles");
-        RadioGroup layout = radios(root, new String[] { "Solo en carrera", "Ocultos", "Siempre visibles" }, settings.layout);
+        section(root, "Сенсорное управление");
+        RadioGroup layout = radios(root, new String[] { "Только в гонке", "Скрыты", "Всегда видны" }, settings.layout);
         TextView layoutInfo = new TextView(this);
-        layoutInfo.setText("En los menús toca las opciones directamente; el gesto Atrás de Android equivale a Esc.");
+        layoutInfo.setText("В меню нажимай на пункты напрямую. Кнопка «Назад» на Android работает как Esc.");
         layoutInfo.setTextSize(12);
         root.addView(layoutInfo);
 
-        section(root, "Dirección");
-        RadioGroup steering = radios(root, new String[] { "Joystick", "Botones", "Deslizar", "Inclinación" }, settings.steering);
-        SeekBar curve = slider(root, "Precisión en el centro (curva)", 100, 250, settings.steerCurve, "%");
-        SeekBar deadZone = slider(root, "Zona muerta", 0, 30, settings.deadZone, "%");
-        SeekBar period = slider(root, "Ciclo de giro parcial (menor = más suave)", 70, 250, settings.pwmPeriod, " ms");
-        SeekBar tiltRange = slider(root, "Inclinación para giro máximo", 10, 45, settings.tiltRange, "°");
+        section(root, "Управление рулём");
+        RadioGroup steering = radios(root, new String[] { "Джойстик", "Кнопки", "Свайп", "Наклон телефона" }, settings.steering);
+        SeekBar curve = slider(root, "Чувствительность в центре (кривая)", 100, 250, settings.steerCurve, "%");
+        SeekBar deadZone = slider(root, "Мёртвая зона", 0, 30, settings.deadZone, "%");
+        SeekBar period = slider(root, "Плавность поворота (меньше — плавнее)", 70, 250, settings.pwmPeriod, " ms");
+        SeekBar tiltRange = slider(root, "Наклон для максимального поворота", 10, 45, settings.tiltRange, "°");
         Button calibrate = new Button(this);
-        calibrate.setText(String.format("Calibrar centro de inclinación (actual: %.1f°)", settings.tiltCenter));
+        calibrate.setText(String.format("Калибровать наклон (сейчас: %.1f°)", settings.tiltCenter));
         calibrate.setOnClickListener(v -> {
             settings.tiltCenter = controls.currentTiltAngle();
-            calibrate.setText(String.format("Centro calibrado: %.1f°", settings.tiltCenter));
+            calibrate.setText(String.format("Центр откалиброван: %.1f°", settings.tiltCenter));
         });
         root.addView(calibrate);
-        CheckBox tiltInvert = check(root, "Invertir inclinación", settings.tiltInvert);
+        CheckBox tiltInvert = check(root, "Инвертировать наклон", settings.tiltInvert);
 
-        section(root, "Aspecto de los botones");
-        SeekBar opacity = slider(root, "Opacidad", 15, 100, settings.opacity, "%");
-        SeekBar size = slider(root, "Tamaño", 60, 160, settings.size, "%");
-        CheckBox haptics = check(root, "Vibración al pulsar", settings.haptics);
-        CheckBox leftHanded = check(root, "Modo zurdo (pedales a la izquierda)", settings.leftHanded);
-        CheckBox gears = check(root, "Botones de cambio manual (A / Z)", settings.gearButtons);
+        section(root, "Внешний вид кнопок");
+        SeekBar opacity = slider(root, "Прозрачность", 15, 100, settings.opacity, "%");
+        SeekBar size = slider(root, "Размер", 60, 160, settings.size, "%");
+        CheckBox haptics = check(root, "Вибрация при нажатии", settings.haptics);
+        CheckBox leftHanded = check(root, "Режим для левши (педали слева)", settings.leftHanded);
+        CheckBox gears = check(root, "Ручное переключение передач (A / Z)", settings.gearButtons);
         Button edit = new Button(this);
-        edit.setText("Mover y redimensionar botones (disposición actual)…");
+        edit.setText("Переместить и изменить размер кнопок…");
         root.addView(edit);
 
-        section(root, "Mando físico");
-        CheckBox analog = check(root, "Gatillos progresivos (acelerar a medias)", settings.analogTriggers);
-        CheckBox hidePad = check(root, "Ocultar controles táctiles con mando conectado", settings.hideWithGamepad);
+        section(root, "Физический геймпад");
+        CheckBox analog = check(root, "Плавное нажатие триггеров (частичный газ)", settings.analogTriggers);
+        CheckBox hidePad = check(root, "Скрывать сенсорные кнопки при подключении геймпада", settings.hideWithGamepad);
         TextView padInfo = new TextView(this);
         String pad = gamepadName();
-        padInfo.setText((pad != null ? "Conectado: " + pad + "\n" : "Ningún mando conectado.\n")
-            + "RT gas · LT freno · stick/cruceta dirección · A OK · B volver · X freno de mano\n"
-            + "Y cámara · LB/RB marcha −/+ · Start pausa · Select bocina");
+        padInfo.setText((pad != null ? "Подключён: " + pad + "\n" : "Геймпад не подключён.\n")
+            + "RT газ · LT — тормоз · стик/крестовина — руль · A OK · B volver · X ручник\n"
+            + "Y камера · LB/RB передачи −/+ · Start pausa · Select гудок");
         padInfo.setTextSize(12);
         root.addView(padInfo);
 
