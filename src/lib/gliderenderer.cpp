@@ -473,7 +473,7 @@ void GlideRenderer::swap()
     glFlush();
 #endif
 #ifdef __ANDROID__
-    m_renderer->presentTexture(m_colorTarget);
+    m_renderer->presentTexture(m_colorTarget, true);
 #else
     glBindTexture(GL_TEXTURE_2D, m_renderer->m_texture);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
