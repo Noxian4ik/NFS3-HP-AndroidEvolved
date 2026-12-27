@@ -1,3 +1,4 @@
+#include <SDL_log.h>
 #include <winapi/glide2x.h>
 #include <winapi/wrapper.h>
 #include <lib/library.h>
@@ -745,6 +746,7 @@ static void grFogColorValue(WinApplication* app, x86::CPU& cpu, GrColor_t fogcol
     NFS2_USE(app);
     NFS2_USE(cpu);
     NFS2_USE(fogcolor);
+    SDL_Log("[EVOLVED] Fog: fogcolor");
     //NFS2_ASSERT(false);
 }
 
@@ -753,6 +755,7 @@ static void grFogMode(WinApplication* app, x86::CPU& cpu, GrFogMode_t mode)
     NFS2_USE(app);
     NFS2_USE(cpu);
     NFS2_USE(mode);
+    SDL_Log("[EVOLVED] Fog: mode");
     //NFS2_ASSERT(false);
 }
 
@@ -761,6 +764,7 @@ static void grFogTable(WinApplication* app, x86::CPU& cpu, const GrFog_t ft[GR_F
     NFS2_USE(app);
     NFS2_USE(cpu);
     NFS2_USE(ft);
+    SDL_Log("[EVOLVED] Fog: ft");
     //NFS2_ASSERT(false);
 }
 
