@@ -30,24 +30,84 @@ Renderer::Renderer(WinApplication* app, Window* window)
     const char* vs = NFS_SHADER_VERSION
         "out vec2 uv; void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);"
         "uv=vec2(p.x,1.0-p.y);gl_Position=vec4(p*2.0-1.0,0,1);}";
-    const char* fs = NFS_SHADER_VERSION
-        "in vec2 uv; uniform sampler2D screen; uniform int u_enhance; out vec4 color;"
-        "void main(){"
-        "vec4 c=texture(screen,uv);"
-        "if(u_enhance!=0){"
-        "vec2 px=1.0/vec2(textureSize(screen,0));"
-        "vec3 n=texture(screen,uv+vec2(0.0,px.y)).rgb;"
-        "vec3 s=texture(screen,uv-vec2(0.0,px.y)).rgb;"
-        "vec3 e=texture(screen,uv+vec2(px.x,0.0)).rgb;"
-        "vec3 w=texture(screen,uv-vec2(px.x,0.0)).rgb;"
-        "vec3 sharp=c.rgb*1.18-(n+s+e+w)*0.045;"
-        "float lum=dot(sharp,vec3(0.299,0.587,0.114));"
-        "sharp=mix(vec3(lum),sharp,1.04);"
-        "sharp=(sharp-0.5)*1.04+0.5;"
-        "c.rgb=clamp(sharp,0.0,1.0);"
-        "}"
-        "color=c;"
-        "}";
+    const char* fs = NFS_SHADER_VERSION R"GLSL(
+        in vec2 uv;
+        uniform sampler2D screen;
+        uniform int u_enhance;
+        out vec4 color;
+
+        float luma(vec3 c) {
+            return dot(c, vec3(0.299, 0.587, 0.114));
+        }
+
+        void main() {
+            vec4 original = texture(screen, uv);
+
+            if (u_enhance == 0) {
+                color = original;
+                return;
+            }
+
+            vec2 px = 1.0 / vec2(textureSize(screen, 0));
+
+            vec3 nw = texture(screen, uv + px * vec2(-1, -1)).rgb;
+            vec3 ne = texture(screen, uv + px * vec2(1, -1)).rgb;
+            vec3 sw = texture(screen, uv + px * vec2(-1, 1)).rgb;
+            vec3 se = texture(screen, uv + px * vec2(1, 1)).rgb;
+            vec3 m = original.rgb;
+
+            float a = luma(nw);
+            float b = luma(ne);
+            float c = luma(sw);
+            float d = luma(se);
+            float lm = luma(m);
+
+            float lo = min(lm, min(min(a,b), min(c,d)));
+            float hi = max(lm, max(max(a,b), max(c,d)));
+
+            vec2 dir = vec2(
+                -((a+b)-(c+d)),
+                ((a+c)-(b+d))
+            );
+
+            float reduce = max(
+                (a+b+c+d)*0.03125,
+                0.0078125
+            );
+
+            dir = clamp(
+                dir / (min(abs(dir.x),abs(dir.y))+reduce),
+                vec2(-8.0), vec2(8.0)
+            ) * px;
+
+            vec3 aa = 0.5 * (
+                texture(screen, uv-dir/6.0).rgb +
+                texture(screen, uv+dir/6.0).rgb
+            );
+
+            vec3 ab = aa*0.5 + 0.25*(
+                texture(screen, uv-dir*0.5).rgb +
+                texture(screen, uv+dir*0.5).rgb
+            );
+
+            float lb = luma(ab);
+            vec3 result = (lb < lo || lb > hi) ? aa : ab;
+
+            float edge = smoothstep(0.03,0.20,hi-lo);
+            result = mix(m,result,edge);
+
+            vec3 blur = (nw+ne+sw+se)*0.25;
+            result += (m-blur)*0.30*(1.0-edge);
+
+            vec3 glow = max(blur-0.70,vec3(0.0));
+            result += glow*0.22;
+
+            result = mix(vec3(luma(result)),result,1.20);
+            result = (result-0.5)*1.15+0.5;
+
+            color = vec4(clamp(result,0.0,1.0),original.a);
+        }
+    )GLSL";
     GLuint v = shader(GL_VERTEX_SHADER, vs), f = shader(GL_FRAGMENT_SHADER, fs);
     m_presentProgram = glCreateProgram();
     glAttachShader(m_presentProgram, v); glAttachShader(m_presentProgram, f);
